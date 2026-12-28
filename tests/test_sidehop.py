@@ -90,12 +90,22 @@ def test_prompt(httpx_mock):
             ],
             "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
         },
+        is_reusable=True,
     )
     model = registered()["sidehop/glm-5.3"]
     assert model.prompt("Hi", stream=False, key="test-key").text() == "Hello"
     request = httpx_mock.get_requests()[-1]
     assert request.headers["authorization"] == "Bearer test-key"
-    assert json.loads(request.content)["model"] == "glm-5.3"
+    body = json.loads(request.content)
+    assert body["model"] == "glm-5.3"
+    assert "zdr" not in body
+
+    model.prompt(
+        "Hi", stream=False, key="test-key", zdr=True, service_tier="eco"
+    ).text()
+    body = json.loads(httpx_mock.get_requests()[-1].content)
+    assert body["zdr"] is True
+    assert body["service_tier"] == "eco"
 
 
 def test_models_command(httpx_mock):

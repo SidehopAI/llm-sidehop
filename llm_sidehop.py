@@ -5,22 +5,49 @@ import click
 import httpx
 import llm
 from llm.default_plugins.openai_models import AsyncChat, Chat
+from pydantic import Field
 
 API_BASE = "https://api.sidehop.com/v1"
 CACHE_SECONDS = 3600
 
 
-class SidehopChat(Chat):
+class SidehopOptions(Chat.Options):
+    zdr: bool | None = Field(
+        description="Zero data retention: only use providers that don't keep "
+        "prompts or answers. Not every model has it, and some cost more with it.",
+        default=None,
+    )
+    service_tier: str | None = Field(
+        description="Set to eco for 25% off on the models that have it. "
+        "A request may wait up to two minutes.",
+        default=None,
+    )
+
+
+class ZeroDataRetention:
+    "Sends the zdr option, which the OpenAI client doesn't know, as extra_body"
+
+    def build_kwargs(self, prompt, stream):
+        kwargs = super().build_kwargs(prompt, stream)
+        zdr = kwargs.pop("zdr", None)
+        if zdr is not None:
+            kwargs["extra_body"] = {"zdr": zdr}
+        return kwargs
+
+
+class SidehopChat(ZeroDataRetention, Chat):
     needs_key = "sidehop"
     key_env_var = "SIDEHOP_API_KEY"
+    Options = SidehopOptions
 
     def __str__(self):
         return f"Sidehop: {self.model_id}"
 
 
-class SidehopAsyncChat(AsyncChat):
+class SidehopAsyncChat(ZeroDataRetention, AsyncChat):
     needs_key = "sidehop"
     key_env_var = "SIDEHOP_API_KEY"
+    Options = SidehopOptions
 
     def __str__(self):
         return f"Sidehop: {self.model_id}"
