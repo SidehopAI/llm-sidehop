@@ -1,0 +1,26 @@
+[project]
+name = "llm-sidehop"
+version = "0.1.0"
+description = "LLM plugin for models hosted by Sidehop, uncensored models included"
+readme = "README.md"
+authors = [{name = "Sidehop"}]
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["llm>=0.38", "httpx"]
+
+[project.urls]
+Homepage = "https://github.com/SidehopAI/llm-sidehop"
+Issues = "https://github.com/SidehopAI/llm-sidehop/issues"
+
+[project.entry-points.llm]
+sidehop = "llm_sidehop"
+
+[dependency-groups]
+dev = ["pytest", "pytest-httpx"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["llm_sidehop"]
