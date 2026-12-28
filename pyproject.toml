@@ -5,7 +5,7 @@ description = "LLM plugin for models hosted by Sidehop, uncensored models includ
 readme = "README.md"
 authors = [{name = "Sidehop"}]
 license = "Apache-2.0"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = ["llm>=0.38", "httpx"]
 
 [project.urls]
